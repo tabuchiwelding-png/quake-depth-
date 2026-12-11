@@ -1,10 +1,36 @@
-/* 震源3D service worker v14 — index本体のみキャッシュ（タイル・APIは常に最新） */
-const C="shingen3d-v14";
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html"])).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-self.addEventListener("fetch",e=>{
-  const r=e.request;
-  if(r.mode==="navigate"){
-    e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put("./index.html",cp));return res;}).catch(()=>caches.match("./index.html")));
-  }
+/* Offline app shell only. API responses, map tiles and other apps stay out of this cache. */
+const root=new URL("./",self.registration.scope);
+const entry=new URL("index.html",root).href;
+const prefix="shingen3d:"+root.href+":";
+const cacheName=prefix+"v19.0";
+self.addEventListener("install",event=>{
+  event.waitUntil((async()=>{
+    const response=await fetch(entry,{cache:"reload"});
+    if(!response.ok || !response.headers.get("content-type")?.includes("text/html"))throw new Error("App shell unavailable");
+    const cache=await caches.open(cacheName);await cache.put(entry,response);
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    const names=await caches.keys();
+    await Promise.all(names.filter(name=>name.startsWith(prefix)&&name!==cacheName).map(name=>caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("fetch",event=>{
+  const req=event.request,u=new URL(req.url);
+  if(req.method!=="GET"||req.mode!=="navigate"||u.origin!==root.origin||!(u.pathname===root.pathname||u.pathname===new URL(entry).pathname))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(cacheName);
+    try{
+      const response=await fetch(req);
+      if(response.ok && !response.redirected && response.headers.get("content-type")?.includes("text/html")){
+        try{await cache.put(entry,response.clone());}catch{}
+      }
+      return response;
+    }catch{
+      return (await cache.match(entry))||Response.error();
+    }
+  })());
 });
