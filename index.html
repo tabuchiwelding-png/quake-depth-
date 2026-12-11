@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="震源3D">
-<title>震源3D｜地殻観測機構 v18.8</title>
+<title>震源3D｜日本周辺の地震 v19.0</title>
 <meta name="description" content="直近1年の日本周辺の震源と、気象庁の地震情報を立体的に観測・再生する地殻観測アプリ。">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.css'">
 <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.js'"></script>
@@ -287,7 +287,7 @@ body.is-replaying .topbar{opacity:.82}
 @media(max-height:700px){.map-summary{display:none}.depth-scale{height:170px}.event-hud .k{margin-top:7px}.event-hud .v.large{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#scanline{animation:none}.boot-mark::after{animation:none}}
 
-/* v18.8 操作密度の最終調整 */
+/* v19.0 操作密度の最終調整 */
 body.has-selection:not(.is-replaying) .modebar{opacity:.76;background:rgba(0,0,0,.58);border-color:rgba(210,229,236,.10);box-shadow:none}
 body.has-selection:not(.is-replaying) .modebar button{height:31px;font-size:10px}
 body.has-selection .event-hud{max-height:calc(100vh - 270px);overflow:hidden}
@@ -416,7 +416,7 @@ body.has-selection:not(.is-replaying) .modebar{opacity:.72}
 }
 </style>
 <style id="v182-authoritative-ui">
-/* v18.8: 枠を本当に撤去。旧CSSより後に置き、競合を終わらせる。 */
+/* v19.0: 枠を本当に撤去。旧CSSより後に置き、競合を終わらせる。 */
 .modebar{
   left:14px!important;right:auto!important;top:calc(118px + var(--safe-top))!important;
   transform:none!important;width:auto!important;max-width:calc(100vw - 28px)!important;
@@ -470,7 +470,7 @@ body.is-replaying .brand{opacity:.58!important;}
   .modebar{gap:14px!important;}
 }
 
-/* ===== v18.8 最終統合：精密座標・共通配色・自然地図 ===== */
+/* ===== v19.0 最終統合：精密座標・共通配色・自然地図 ===== */
 :root{--pink:#ff4f98;--pink-soft:#ff7fb2;--grid-pink:rgba(255,72,145,.18)}
 #shade{background:linear-gradient(180deg,rgba(0,0,0,.05),transparent 30%,transparent 78%,rgba(0,0,0,.18))!important}
 #fxCanvas{opacity:.12!important}
@@ -510,21 +510,72 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 @media(max-width:390px){.intensity-legend{left:14px;top:calc(151px + var(--safe-top));gap:5px}.intensity-legend i{width:10px;height:10px}.event-hud{width:158px!important}}
 
 </style>
-<script>
-(()=>{
-  const BUILD="18.8";
-  try{
-    if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});}
-    if(window.caches?.keys){caches.keys().then(keys=>keys.forEach(k=>caches.delete(k))).catch(()=>{});}
-    const u=new URL(location.href);
-    if(u.searchParams.get("build")!==BUILD && !sessionStorage.getItem("shingen-build-18.8")){
-      sessionStorage.setItem("shingen-build-18.8","1");
-      u.searchParams.set("build",BUILD);
-      location.replace(u.toString());
-    }
-  }catch(e){}
-})();
-</script>
+<style id="map-readability">
+/* The map stays full-bleed. A folded key explains the quantity actually encoded by this view. */
+.map-key{position:fixed;z-index:38;left:max(14px,env(safe-area-inset-left));top:calc(146px + var(--safe-top));max-width:calc(100vw - 28px);color:#f0f5f8;font-size:12px;line-height:1.45}
+.map-key summary,.event-more summary{cursor:pointer;list-style:none;touch-action:manipulation}
+.map-key summary::-webkit-details-marker,.event-more summary::-webkit-details-marker{display:none}
+.map-key summary{display:flex;align-items:center;gap:7px;min-height:42px;width:max-content;max-width:100%;padding:0 10px;background:rgba(7,13,22,.84);box-shadow:0 1px 4px #0004;border-radius:8px;font-weight:760}
+.key-chip{width:26px;height:5px;border-radius:3px;background:var(--key-ramp,linear-gradient(90deg,#95f2d7,#59b0e8,#c59af3))}
+.key-caret{font-size:15px;line-height:1;transition:transform .16s ease}.map-key[open] .key-caret{transform:rotate(180deg)}
+.key-body{width:min(230px,calc(100vw - 36px));max-height:max(100px,calc(100dvh - 285px - var(--safe-top) - var(--safe-bottom)));overflow:auto;overscroll-behavior:contain;padding:12px 13px;color:#e0e8ef;background:#0c1521f7;box-shadow:0 5px 18px #0005;border:1px solid #ffffff2c;border-radius:8px}
+.key-body p{margin:8px 0 0}.key-caption{font-size:11px;letter-spacing:.06em;color:#a7bacc}
+.key-swatches{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.key-swatches span{white-space:nowrap;font:700 11px/1.4 var(--mono)}.key-swatches i{display:block;height:5px;border-radius:3px;margin-bottom:4px}
+.key-note{padding-top:8px;border-top:1px solid #fff2;color:#bac9d5}.key-note span{font-size:14px;color:#edfbff}
+.map-key:not([data-key-mode="time"]) .key-time,.map-key[data-key-mode="time"] .key-depth,.map-key:not([data-key-mode="deep"]) .key-deep,.map-key:not([data-key-mode="network"]) .key-network,.map-key:not([data-key-mode="surface"]) .key-surface{display:none}
+.map-key[open]{z-index:44}
+#modebar.hidden,#intensityLegend.hidden,.event-hud.hidden{display:none!important}
+body.is-replaying .map-key{visibility:hidden;pointer-events:none}
+#modebar{top:calc(93px + var(--safe-top))!important;gap:clamp(7px,2vw,18px)!important}
+#modebar button{height:44px!important;min-width:45px;padding:0 3px!important;font-size:12px!important;color:#c3d1da!important}
+#modebar button.on{color:#fff!important}
+.status-strip{background:rgba(6,13,21,.83);color:#d6e3e9;border-radius:6px;font-size:10px;line-height:1.3}
+#modebar button{border-radius:5px!important;background:rgba(7,13,22,.8)!important;padding:0 6px!important;color:#e0eaf0!important;text-shadow:none!important}#modebar button.on{background:rgba(7,13,22,.92)!important}
+#modebar button:focus-visible,.map-key summary:focus-visible,.event-more summary:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9ff5e4;outline-offset:2px}
+body.has-selection:not(.is-replaying) #modebar{opacity:1}
+#eventHud{left:auto!important;right:max(14px,env(safe-area-inset-right))!important;top:calc(148px + var(--safe-top))!important;width:min(194px,46vw)!important;padding:9px 10px!important;max-height:min(300px,calc(100dvh - 270px - var(--safe-bottom)))!important;overflow:auto;background:rgba(7,13,22,.84)!important;border-radius:8px!important}
+#eventHud:not(.on){visibility:hidden}#eventHud.on{pointer-events:auto}
+#eventHud .event-alert{min-height:0;line-height:1.3;font-size:10px;color:#b7c7d5!important}
+.event-place{color:#fff;font-size:14px;font-weight:750;line-height:1.35;margin:3px 0 8px;overflow-wrap:anywhere}
+.event-values{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:5px}.event-values span,.event-values b{display:block}.event-values span{color:#c0ced7;font-size:10px}.event-values b{margin-top:2px;color:#fff;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.event-more{margin-top:4px}.event-more summary{min-height:32px;display:flex;align-items:center;gap:3px;color:#c9d8e0;font-size:11px}.event-more summary:after{content:"＋"}.event-more[open] summary:after{content:"−"}.event-detail-line{color:#e2edf1;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+#eventHud .run{margin-top:2px!important;padding-top:6px!important;color:#d1e1e7;font:600 10px/1.4 var(--sans)}
+body.is-replaying #eventHud{opacity:1!important;background:rgba(7,13,22,.82)!important}
+#replayConsole{left:max(14px,env(safe-area-inset-left))!important;right:max(14px,env(safe-area-inset-right))!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center;max-width:570px;margin-inline:auto;background:linear-gradient(90deg,transparent,rgba(5,10,16,.86) 14%,rgba(5,10,16,.86) 86%,transparent)!important}
+#replayPlay,#replaySpeed,#timePlay{width:44px!important;min-width:44px!important;height:44px!important}
+.wave-key{font:600 11px/1.35 var(--sans);color:#e4ecf3;margin-top:4px}.wave-key br{display:none}.wave-p{color:#80e0ff}.wave-s{color:#b4a7ff}.replay-main{padding:4px 0 0}
+#replayConsole .replay-title{font-size:12px!important}#replayConsole .replay-meta{font-size:10px!important;color:#d0dce2}
+#replayRange,#timeRange{height:24px!important;padding:0;margin:1px 0 0;background:transparent!important;border:0;box-shadow:none;cursor:pointer;appearance:none;-webkit-appearance:none}
+#replayRange::-webkit-slider-runnable-track,#timeRange::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#ff589e var(--replay-progress,0%),#9aacb7 var(--replay-progress,0%))}
+#replayRange::-moz-range-track,#timeRange::-moz-range-track{height:4px;border-radius:4px;background:#9aacb7}
+#replayRange::-webkit-slider-thumb,#timeRange::-webkit-slider-thumb{margin-top:-6px;width:16px;height:16px}#replayRange::-moz-range-thumb,#timeRange::-moz-range-thumb{width:16px;height:16px}
+#timeConsole{max-width:490px;margin-inline:auto}
+.section-axis{stroke:#dbe5ef;stroke-width:1.2;stroke-dasharray:3 4;paint-order:stroke}
+.depth-label{paint-order:stroke;stroke:#07111f;stroke-width:3px;stroke-linejoin:round}
+#depthSvg .depth-label.actual{fill:#fff!important}
+@media(max-width:600px){
+  .map-key[open]~.map-summary{visibility:hidden}
+  .wave-key br{display:block}.wave-sep{display:none}
+}
+/* Reserve the map attribution button above replay and time controls. */
+body:has(#replayConsole.on) .maplibregl-ctrl-bottom-right,body:has(#timeConsole.on) .maplibregl-ctrl-bottom-right{margin-bottom:calc(177px + var(--safe-bottom))}
+@media(max-width:365px){
+  .event-values{grid-template-columns:1fr;gap:1px}
+  .event-values>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+  .event-values span,.event-values b{white-space:nowrap}
+  #eventHud .event-values b{font-size:12px}
+}
+@media(max-height:520px){
+  #modebar{top:calc(60px + var(--safe-top))!important} .status-strip{display:none}
+  .map-key{top:calc(108px + var(--safe-top))}
+  #eventHud{top:calc(16px + var(--safe-top))!important;right:max(150px,env(safe-area-inset-right))!important;max-height:48dvh!important;width:min(200px,31vw)!important}
+  #eventHud .run{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .key-caret,.event-hud,.modebar,.bottom-nav,.status-strip{transition:none}
+  #fxCanvas{display:none!important}
+}
+</style>
 </head>
 <body>
 <div id="map"></div>
@@ -535,12 +586,10 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 <div id="boot">
   <div class="boot-core">
     <div class="boot-mark"><i></i></div>
-    <div class="boot-title">地殻観測機構</div>
-    <div class="boot-sub">震源3D v18.8</div>
+    <div class="boot-title">日本周辺の地震</div>
+    <div class="boot-sub">震源3D v19.0</div>
     <div class="boot-log" id="bootLog">
-      <div>観測系統 <span>接続中</span></div>
-      <div>衛星測位 <span>同期中</span></div>
-      <div>直近1年の震源 <span>展開準備</span></div>
+      <div>背景地図と公開データを読み込んでいます</div>
     </div>
   </div>
 </div>
@@ -548,7 +597,7 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 <div class="topbar">
   <div class="brand">
     <div class="brand-main"><span class="brand-dot"></span><span class="brand-name">震源<b>3D</b></span></div>
-    <div class="brand-sub">地殻観測機構 <em>v18.8</em></div>
+    <div class="brand-sub">日本周辺の地震 <em>v19.0</em></div>
   </div>
   <div class="top-actions">
     <button class="icon-btn" id="btnBase" aria-label="地図切替" title="地図切替">
@@ -564,7 +613,7 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 </div>
 
 <div class="status-strip">
-  <span class="status-led"></span><span id="statusText">観測系統を初期化中</span><span class="status-spacer"></span><strong id="clockText">--:--</strong>
+  <span class="status-led"></span><span id="statusText">公開データを読み込み中</span><span class="status-spacer"></span><strong id="clockText">--:--</strong>
 </div>
 
 <div class="modebar" id="modebar">
@@ -575,18 +624,20 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 </div>
 
 
-<div class="intensity-legend" id="intensityLegend" aria-label="最大震度の色分け">
-  <div class="legend-title">最大震度</div>
-  <div><i style="--c:#245bff"></i><span>1</span></div>
-  <div><i style="--c:#1897ff"></i><span>2</span></div>
-  <div><i style="--c:#18c7f0"></i><span>3</span></div>
-  <div><i style="--c:#38d96b"></i><span>4</span></div>
-  <div><i style="--c:#f7dc26"></i><span>5弱</span></div>
-  <div><i style="--c:#ff9b1a"></i><span>5強</span></div>
-  <div><i style="--c:#ff6a1a"></i><span>6弱</span></div>
-  <div><i style="--c:#ff2b22"></i><span>6強</span></div>
-  <div><i class="ring" style="--c:#ff4f98"></i><span>7</span></div>
-</div>
+<details class="map-key" id="intensityLegend" data-key-mode="surface">
+  <summary><span class="key-chip" aria-hidden="true"></span><span class="key-depth">点の色＝深さ</span><span class="key-time">点の色＝発生時期</span><span class="key-caret" aria-hidden="true">⌄</span></summary>
+  <div class="key-body">
+    <strong class="key-caption">地図の読み方</strong>
+    <div class="key-depth"><div class="key-swatches" id="depthSwatches"></div>
+      <p class="key-surface">点は震央（震源の真上）。深さは色で読みます。</p>
+      <p class="key-deep">点の位置が低いほど深い震源です。</p>
+      <p class="key-network">白い点は気象庁情報の震央です。観測点は地震を選んで再生すると表示されます。</p>
+    </div>
+    <div class="key-time"><div class="key-swatches" id="timeSwatches"></div>
+      <p>低い位置ほど古い地震です。高さは震源の深さではありません。</p></div>
+    <p class="key-note"><span aria-hidden="true">◎</span> M6以上の震源には輪が付きます。Mは地震の規模で、震度とは異なります。</p>
+  </div>
+</details>
 
 <div class="map-summary" id="mapSummary">
   <div class="cap">直近1年</div>
@@ -595,29 +646,28 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
   <div class="spark" id="sumSpark"></div>
 </div>
 
-<div class="depth-scale" id="depthScale">
-  <div class="top" id="depthTop">0km</div>
-  <div class="rail"><span class="dot" id="depthDot" style="top:0%"></span></div>
-  <div class="bottom" id="depthBottom">500km</div>
-</div>
 <div class="depth-overlay" id="depthOverlay" aria-hidden="true">
   <svg id="depthSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
 </div>
 
-<div class="event-hud" id="eventHud">
-  <div class="event-alert" id="eventAlert">地震情報</div>
-  <div class="event-mag" id="eventMag">M--</div>
-  <div class="event-rule"></div>
-  <div class="k">発生日時</div><div class="v" id="hudDate">--</div><div class="v large" id="hudTime">--:--</div>
-  <div class="k">震央地名</div><div class="v" id="hudPlace">--</div><div class="coord" id="hudCoord">北緯--・東経--</div>
-  <div class="k">震源の深さ</div><div class="v large accent" id="hudDepth">--km</div>
-  <div class="k">最大震度</div><div class="v large" id="hudIntensity">--</div>
+<aside class="event-hud" id="eventHud" aria-label="選んだ地震">
+  <div class="event-alert" id="eventAlert">選んだ地震</div>
+  <div class="event-place" id="hudPlace">--</div>
+  <div class="event-values">
+    <div><span>規模</span><b id="eventMag">M--</b></div>
+    <div><span>震源の深さ</span><b id="hudDepth">--</b></div>
+    <div><span>最大震度</span><b id="hudIntensity">--</b></div>
+  </div>
+  <details class="event-more"><summary>日時・位置</summary>
+    <div class="event-detail-line"><b id="hudDate">--</b> <b id="hudTime">--:--</b>（日本時間）</div>
+    <div class="event-detail-line" id="hudCoord">--</div>
+  </details>
   <div class="run" id="hudRun">待機中</div>
-</div>
+</aside>
 
 <div class="time-console" id="timeConsole">
-  <button id="timePlay">▶</button>
-  <input id="timeRange" type="range" min="0" max="365" value="365">
+  <button id="timePlay" aria-label="表示期間の再生・一時停止">▶</button>
+  <input id="timeRange" aria-label="表示する期間（日数）" type="range" min="0" max="365" value="365">
   <div class="time-label" id="timeLabel">365日</div>
 </div>
 
@@ -626,7 +676,8 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
   <div class="replay-main">
     <div class="replay-title" id="replayTitle">地震波再生</div>
     <div class="replay-meta" id="replayMeta">選択した地震を再生します</div>
-    <input class="replay-range" id="replayRange" type="range" min="0" max="1000" value="0">
+    <div class="wave-key"><span class="wave-p">P波</span>・<span class="wave-s">S波</span>＝推定の波面<span class="wave-sep"> ｜ </span><br>地点の数字＝観測震度</div>
+    <input class="replay-range" id="replayRange" aria-label="波の再生位置" type="range" min="0" max="1000" value="0">
   </div>
   <button class="replay-speed" id="replaySpeed" aria-label="再生速度">×2</button>
 </div>
@@ -655,12 +706,12 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
     <div class="kpi"><div class="n" id="kpiMaxM">--</div><div class="l">最大マグニチュード</div></div>
     <div class="kpi"><div class="n" id="kpiMedianD">--</div><div class="l">深さ中央値</div></div>
     <div class="kpi"><div class="n" id="kpiB">--</div><div class="l">b値</div></div>
-    <div class="kpi"><div class="n" id="kpiDeep">--</div><div class="l">深発地震の割合</div></div>
-    <div class="kpi"><div class="n" id="kpiEnergy">--</div><div class="l">年間相対エネルギー</div></div>
+    <div class="kpi"><div class="n" id="kpiDeep">--</div><div class="l">深さ100 km以上の割合</div></div>
+    <div class="kpi"><div class="n" id="kpiEnergy">--</div><div class="l">相対エネルギー（表示条件内）</div></div>
     <div class="kpi"><div class="n" id="kpiActiveMonth">--</div><div class="l">最も活動的な月</div></div>
   </div>
   <div class="card">
-    <div class="card-title"><span>月別活動量と相対エネルギー</span><small>12か月</small></div>
+    <div class="card-title"><span>月別活動量と相対エネルギー</span><small>直近365日・月別</small></div>
     <canvas class="chart tall" id="chartMonth"></canvas>
   </div>
   <div class="chart-grid">
@@ -669,14 +720,14 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
   </div>
   <div class="chart-grid">
     <div class="card"><div class="card-title"><span>時刻別の発生分布</span><small>日本時間</small></div><canvas class="chart" id="chartHour"></canvas></div>
-    <div class="card"><div class="card-title"><span>深さ構成</span><small>0〜500km</small></div><canvas class="chart" id="chartDepth"></canvas></div>
+    <div class="card"><div class="card-title"><span>深さ構成</span><small>深さ（km）</small></div><canvas class="chart" id="chartDepth"></canvas></div>
   </div>
   <div class="card"><div class="card-title"><span>解析上の注意</span></div><div class="note">表示は米国地質調査所の公開カタログを直近1年に限定して集計しています。<b>相対エネルギー</b>は規模比較のための指標であり、被害量を示す値ではありません。b値は簡易推定で、研究用途では検知能力や地域条件を別途考慮する必要があります。</div></div>
 </section>
 
 <section class="section" id="catalogSection">
   <div class="section-head">
-    <div><div class="section-title">地震一覧</div><div class="section-desc">気象庁情報は地震波再生に使用できます。</div></div>
+    <div><div class="section-title">地震一覧</div><div class="section-desc">観測点と震源が照合できる地震は、波の広がりを再生できます。</div></div>
     <div class="section-badge" id="catalogCount">--件</div>
   </div>
   <div class="catalog-tools">
@@ -685,8 +736,8 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
       <button class="on" data-filter="all">すべて</button>
       <button data-filter="replay">再生可能</button>
       <button data-filter="m5">M5以上</button>
-      <button data-filter="shallow">浅発</button>
-      <button data-filter="deep">深発</button>
+      <button data-filter="shallow">深さ30 km以下</button>
+      <button data-filter="deep">深さ100 km以上</button>
     </div>
   </div>
   <div id="catalogList"></div>
@@ -695,7 +746,7 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 <section class="section" id="systemSection">
   <div class="section-head">
     <div><div class="section-title">仕様</div><div class="section-desc">データ、計算方式、表示の意味を確認できます。</div></div>
-    <div class="section-badge">v18.8</div>
+    <div class="section-badge">v19.0</div>
   </div>
   <div class="system-grid">
     <div class="system-item"><div class="k">直近1年の震源</div><div class="v" id="sysHisto">--件</div></div>
@@ -705,8 +756,8 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
     <div class="system-item"><div class="k">距離計算</div><div class="v">WGS84楕円体</div></div>
     <div class="system-item"><div class="k">走時モデル</div><div class="v">深さ別1次元近似</div></div>
   </div>
-  <div class="card" style="margin-top:10px"><div class="card-title"><span>4つの観測世界</span></div><div class="note"><b>地表観測</b>は活動位置を読み取る基本画面です。<br><b>深部観測</b>は震源を深さ方向へ配置し、地球内部の帯状分布を観測します。<br><b>時間航行</b>は直近1年を奥行きへ変換し、活動の流れを再生します。<br><b>観測網</b>は選択した地震から観測点へ伝わる信号を表示します。</div></div>
-  <div class="card"><div class="card-title"><span>実測と演出の区別</span></div><div class="note">震源位置・深さ・規模、観測点震度は取得データです。波面、光軸、粒子、接続線は理解を助けるための視覚演出です。表示上の柱の高さや発光量を物理量として使用しないでください。</div></div>
+  <div class="card" style="margin-top:10px"><div class="card-title"><span>地図の4つの表示</span></div><div class="note"><b>地表観測</b>は活動位置を読み取る基本画面です。<br><b>深部観測</b>は震源を深さ方向へ配置し、地球内部の帯状分布を観測します。<br><b>時間航行</b>は直近1年を奥行きへ変換し、活動の流れを再生します。高さは発生時期で、深さではありません。<br><b>観測網</b>の白い点は気象庁情報の震央。地震を選んで再生すると、地点別の震度を表示します。</div></div>
+  <div class="card"><div class="card-title"><span>実測と演出の区別</span></div><div class="note">震源位置・深さ・規模、地点の震度は公開資料の値です。再生の円は簡易モデルによるP波とS波の推定波面です。地点に数字が出る時刻は推定で、実測の到達時刻ではありません。震央と地点を結ぶ線は波が通った経路ではありません。地震を選ぶと表示する深さの目盛は模式図で、地図面と同じ縮尺ではありません。このアプリは過去の地震を見るためのもので、緊急地震速報ではありません。</div></div>
   <div class="card"><div class="card-title"><span>データ提供元</span></div><div class="note">最近の地震情報は気象庁情報、直近1年の震源カタログは米国地質調査所、背景地図は国土地理院タイルを使用します。通信失敗時は保存済みデータを表示します。</div></div>
 </section>
 
@@ -727,31 +778,42 @@ body.has-selection .intensity-legend,body.is-replaying .intensity-legend{opacity
 (() => {
 "use strict";
 
-/* 旧版のService Workerやキャッシュが新コードを上書きしないよう解除 */
-try{
-  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(list=>list.forEach(r=>r.unregister())).catch(()=>{});}try{caches?.keys?.().then(keys=>keys.forEach(k=>caches.delete(k)));}catch(e){}
-  if(typeof caches!=="undefined"){caches.keys().then(keys=>Promise.all(keys.filter(k=>/shingen|jeq/i.test(k)).map(k=>caches.delete(k)))).catch(()=>{});}
-}catch(e){}
+// Keep only this application's shell offline. Never unregister other applications.
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js", {scope:"./",updateViaCache:"none"}).catch(()=>{});
+}
 
 /* ---------- 基本設定 ---------- */
-const APP_VERSION="18.8";
-const HISTO_KEY="shingen183_histo_1year_v1";
-const JMA_KEY="shingen183_jma_v1";
-const STATION_KEY="shingen183_stations_v1";
+const APP_VERSION="19.0";
+const HISTO_KEY="shingen_histo_checked_v2";
+const JMA_KEY="shingen_jma_checked_v2";
+const STATION_KEY="shingen_stations_v2";
 const FETCH_TIMEOUT=12000;
 const HISTO_LIMIT=8000;
 const REGION={minLat:22,maxLat:47,minLon:122,maxLon:150};
 const DEPTH_STOPS=[
-  [0,[36,91,255]],[10,[24,151,255]],[30,[24,199,240]],[50,[56,217,107]],
-  [70,[247,220,38]],[100,[255,155,26]],[150,[255,106,26]],[300,[255,43,34]],[500,[255,79,152]]
+  [0,[149,242,215]],[30,[60,207,203]],[100,[89,176,232]],[300,[137,144,239]],[500,[197,154,243]]
 ];
-const INTENSITY_COLORS={"1":"#245bff","2":"#1897ff","3":"#18c7f0","4":"#38d96b","5弱":"#f7dc26","5強":"#ff9b1a","6弱":"#ff6a1a","6強":"#ff2b22","7":"#ff4f98"};
+const INTENSITY_COLORS={"1":"#d2dce7","2":"#9cc4ef","3":"#78cdd7","4":"#efdc80","5弱":"#ffc265","5強":"#ff9962","6弱":"#f57878","6強":"#e979aa","7":"#c78ae9"};
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pad=n=>String(n).padStart(2,"0");
-const fmtDateTime=ms=>{const d=new Date(ms);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
-const fmtShort=ms=>{const d=new Date(ms);return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const jstDate=ms=>new Date(ms+9*3600000);
+const fmtDateTime=ms=>{const d=jstDate(ms);return `${d.getUTCFullYear()}/${pad(d.getUTCMonth()+1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;};
+const fmtShort=ms=>fmtDateTime(ms).slice(5);
+const numberOrNull=v=>(typeof v==="number" || (typeof v==="string" && v.trim()!=="")) && Number.isFinite(Number(v)) ? Number(v) : null;
+function depthLabel(q){return !Number.isFinite(q?.depth)?"不明":q.depth===0&&q.src==="気象庁"?"ごく浅い":`${Number(q.depth.toFixed(1))}km`;}
+function parseJmaTime(value){
+  if(typeof value!=="string")return NaN;
+  const s=value.trim();
+  if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s))return Date.parse(s);
+  const m=/^(\d{4})[-/](\d{2})[-/](\d{2})[T ](\d{2}):(\d{2}):(\d{2})(\.\d+)?$/.exec(s);
+  if(!m)return NaN;
+  const ms=Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7]||""}+09:00`);
+  const d=jstDate(ms);
+  return +m[3]===d.getUTCDate() && +m[4]===d.getUTCHours()?ms:NaN;
+}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -766,29 +828,37 @@ let replay={playing:false,t:-2,end:30,speed:2,last:0,raf:0,drawTs:0};
 let timeTravel={playing:false,day:365,last:0,raf:0};
 let catalogFilter="all";
 let analysisRendered=false;
-let lastUpdated=0;
+const feeds={
+  USGS:{key:HISTO_KEY,phase:"loading",savedAt:0},
+  JMA:{key:JMA_KEY,phase:"loading",savedAt:0}
+};
+let mapUnavailable=false;
 let fxState={running:true,last:0,particles:[]};
 
 /* ---------- 取得・保存 ---------- */
 function timeoutSignal(ms=FETCH_TIMEOUT){
-  if(AbortSignal.timeout)return AbortSignal.timeout(ms);
+  if(typeof AbortSignal!=="undefined" && AbortSignal.timeout)return AbortSignal.timeout(ms);
   const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;
 }
 function saveJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}}
 function loadJSON(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(e){return null}}
-function yearStartISO(){const d=new Date();d.setDate(d.getDate()-365);return d.toISOString().slice(0,10);}
+function yearStartISO(){return new Date(Date.now()-365*86400000).toISOString();}
 
 async function fetchHisto(){
   const url=`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${yearStartISO()}&minlatitude=${REGION.minLat}&maxlatitude=${REGION.maxLat}&minlongitude=${REGION.minLon}&maxlongitude=${REGION.maxLon}&minmagnitude=3&orderby=time&limit=${HISTO_LIMIT}`;
   const r=await fetch(url,{signal:timeoutSignal(30000)});if(!r.ok)throw new Error(`USGS ${r.status}`);
   const j=await r.json();
-  return (j.features||[]).map(f=>{
-    const c=f.geometry?.coordinates||[];const p=f.properties||{};
-    return {id:String(f.id||`${p.time}_${c[1]}_${c[0]}`),t:Number(p.time)||0,lat:Number(c[1]),lng:Number(c[0]),depth:Math.max(0,Number(c[2])||0),mag:Number(p.mag)||0,place:String(p.place||"震源不明"),src:"USGS"};
-  }).filter(q=>Number.isFinite(q.lat)&&Number.isFinite(q.lng)&&q.lat>=REGION.minLat&&q.lat<=REGION.maxLat&&q.lng>=REGION.minLon&&q.lng<=REGION.maxLon&&q.t).sort((a,b)=>b.t-a.t);
+  if(!Array.isArray(j?.features))throw new Error("USGS 応答形式");
+  const rows=j.features.map(f=>{
+    const c=f?.geometry?.coordinates||[],p=f?.properties||{},t=numberOrNull(p.time),lat=numberOrNull(c[1]),lng=numberOrNull(c[0]);
+    if(!t||!exactCoordinate({lat,lng})||lat<REGION.minLat||lat>REGION.maxLat||lng<REGION.minLon||lng>REGION.maxLon)return null;
+    return {id:String(f.id||`${t}_${lat}_${lng}`),t,lat,lng,depth:numberOrNull(c[2]),mag:numberOrNull(p.mag),place:String(p.place||"震源不明"),src:"USGS"};
+  }).filter(Boolean);
+  if(j.features.length&&!rows.length)throw new Error("USGS 有効な震源なし");
+  return rows.sort((a,b)=>b.t-a.t);
 }
-function scaleLabel(s){return ({10:"1",20:"2",30:"3",40:"4",45:"5弱",46:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"})[s]||null;}
-function scaleNum(s){return ({10:1,20:2,30:3,40:4,45:4.75,46:4.75,50:5.25,55:5.75,60:6.25,70:7})[s]||0;}
+function scaleLabel(s){return ({10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"})[s]||null;}
+function scaleNum(s){return ({10:1,20:2,30:3,40:4,45:4.75,50:5.25,55:5.75,60:6.25,70:7})[s]||0;}
 async function fetchJMAPage(offset){
   const r=await fetch(`https://api.p2pquake.net/v2/history?codes=551&limit=100&offset=${offset}`,{signal:timeoutSignal()});
   if(!r.ok)throw new Error(`P2P ${r.status}`);
@@ -797,36 +867,44 @@ async function fetchJMAPage(offset){
 async function fetchJMA(){
   let all=[];
   for(let page=0;page<4;page++){
-    let j;
-    try{j=await fetchJMAPage(page*100);}catch(e){break;}
-    if(!Array.isArray(j)||!j.length)break;
+    const j=await fetchJMAPage(page*100);
+    if(!Array.isArray(j))throw new Error("P2P 応答形式");
     all=all.concat(j);
     if(j.length<100)break;
   }
-  const out=[];
+  const out=[],ids=new Set();
   for(const e of all){
-    const eq=e.earthquake,h=eq?.hypocenter;if(!h)continue;
-    const t=eq.time?new Date(String(eq.time).replace(/-/g,"/")).getTime():Date.parse(e.time);
-    if(!Number.isFinite(t))continue;
-    out.push({id:String(e.id||`${t}_${h.latitude}_${h.longitude}`),t,lat:Number(h.latitude),lng:Number(h.longitude),depth:Math.max(0,Number(h.depth)||10),mag:Number(h.magnitude)>=0?Number(h.magnitude):null,place:h.name||"震源不明",intensity:scaleLabel(eq.maxScale),points:Array.isArray(e.points)?e.points:[],src:"気象庁"});
+    const eq=e?.earthquake,h=eq?.hypocenter;if(!h)continue;
+    const t=parseJmaTime(eq.time),depth=numberOrNull(h.depth),mag=numberOrNull(h.magnitude);
+    const c=exactCoordinate({lat:h.latitude,lng:h.longitude});if(!Number.isFinite(t)||!c)continue;
+    const id=String(e.id||`${t}_${c.lat}_${c.lng}`);if(ids.has(id))continue;ids.add(id);
+    out.push({id,t,...c,depth:depth!==null&&depth>=0?depth:null,mag:mag!==null&&mag>=0?mag:null,place:String(h.name||"震源不明"),intensity:scaleLabel(eq.maxScale),points:Array.isArray(e.points)?e.points:[],src:"気象庁"});
   }
-  return out.filter(q=>exactCoordinate(q)).sort((a,b)=>b.t-a.t);
+  if(all.length&&!out.length)throw new Error("P2P 有効な震源なし");
+  return out.sort((a,b)=>b.t-a.t);
 }
 function normalizeName(v){return String(v||"").normalize("NFKC").replace(/[\s　＊*※()（）\[\]［］]/g,"").replace(/観測点$|震度計$/g,"");}
-function municipality(v){const n=normalizeName(v),m=n.match(/^(.+?[市区町村])/);return m?m[1]:n.slice(0,5);}
-function editDistance(a,b,limit=2){if(a===b)return 0;if(Math.abs(a.length-b.length)>limit)return limit+1;let p=Array.from({length:b.length+1},(_,i)=>i),c=new Array(b.length+1);for(let i=1;i<=a.length;i++){c[0]=i;let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));mn=Math.min(mn,c[j]);}if(mn>limit)return limit+1;[p,c]=[c,p];}return p[b.length];}
 async function loadStations(){
-  const cached=loadJSON(STATION_KEY);if(cached&&Object.keys(cached).length>500){STATIONS=cached;return;}
+  const cached=loadJSON(STATION_KEY);
+  if(cached?.data&&typeof cached.data==="object"&&Object.keys(cached.data).length>500){
+    STATIONS=cached.data;
+    if(Number.isFinite(cached.savedAt)&&Date.now()-cached.savedAt<30*86400000&&cached.savedAt<=Date.now())return;
+  }
   const urls=[
     "https://gist.githubusercontent.com/iku55/79005d1896631ad6117bbe327b8162c1/raw/stations.json",
     "https://raw.githubusercontent.com/iku55/jma_int_stations/main/stations.json"
   ];
   for(const url of urls){try{
     const r=await fetch(url,{signal:timeoutSignal()});if(!r.ok)continue;const j=await r.json();const arr=Array.isArray(j)?j:(j.stations||[]),mp={};
-    for(const o of arr){const la=Number(o.lat),lo=Number(o.lon);if(o?.name&&Number.isFinite(la)&&Number.isFinite(lo))mp[o.name]=[la,lo];}
-    if(Object.keys(mp).length>500){STATIONS=mp;saveJSON(STATION_KEY,mp);return;}
+    for(const o of arr){
+      const c=exactCoordinate({lat:o?.lat,lng:o?.lon});if(!o?.name||!c)continue;
+      const prior=mp[o.name];
+      if(prior===null)continue;
+      mp[o.name]=prior&&(prior[0]!==c.lat||prior[1]!==c.lng)?null:[c.lat,c.lng];
+    }
+    if(Object.keys(mp).length>500){STATIONS=mp;saveJSON(STATION_KEY,{savedAt:Date.now(),data:mp});return;}
   }catch(e){}}
-  STATIONS=null;
+  // Keep the last station index if both sources fail.
 }
 
 /* ---------- 測地・走時 ---------- */
@@ -844,9 +922,39 @@ const Earth={
   travel(dist,depth,w){return Math.hypot(dist,depth)/this.velocity(depth,w);}
 };
 let stationIndex=null;
-function buildStationIndex(){if(!STATIONS)return null;if(stationIndex)return stationIndex;const exact=new Map(),groups=new Map();for(const [raw,coord] of Object.entries(STATIONS)){const key=normalizeName(raw);exact.set(key,{raw,coord});const g=municipality(key);if(!groups.has(g))groups.set(g,[]);groups.get(g).push({key,raw,coord});}stationIndex={exact,groups};return stationIndex;}
-function findStation(name){const idx=buildStationIndex();if(!idx)return null;const key=normalizeName(name),d=idx.exact.get(key);if(d)return {...d,match:"exact"};const pool=idx.groups.get(municipality(key))||[];let best=null,bd=99,ties=0;for(const it of pool){const ds=(it.key.includes(key)||key.includes(it.key))?Math.abs(it.key.length-key.length):editDistance(key,it.key,2);if(ds<bd){best=it;bd=ds;ties=1}else if(ds===bd)ties++;}return best&&bd<=2&&ties===1?{...best,match:"approx"}:null;}
-function buildObservations(q){const out=[];if(!q?.points||q.lat==null||q.lng==null)return out;for(const p of q.points){if(p.isArea)continue;const s=findStation(p.addr);if(!s)continue;const lat=Number(s.coord[0]),lng=Number(s.coord[1]),dist=Earth.vincenty(q.lat,q.lng,lat,lng),depth=q.depth||10;out.push({lat,lng,scale:p.scale,I:scaleNum(p.scale),name:p.addr||s.raw,pref:p.pref||"",distance:dist,tP:Earth.travel(dist,depth,"P"),tS:Earth.travel(dist,depth,"S"),match:s.match});}return out.sort((a,b)=>a.tS-b.tS);}
+function buildStationIndex(){
+  if(!STATIONS)return null;if(stationIndex?.source===STATIONS)return stationIndex.exact;
+  const exact=new Map();
+  for(const [raw,coord] of Object.entries(STATIONS)){
+    if(!Array.isArray(coord)||!exactCoordinate({lat:coord[0],lng:coord[1]}))continue;
+    const k=normalizeName(raw);
+    if(!exact.has(k))exact.set(k,{raw,coord});else if(exact.get(k)?.coord.join(",")!==coord.join(","))exact.set(k,null);
+  }
+  stationIndex={source:STATIONS,exact};return exact;
+}
+function findStation(name){const d=buildStationIndex()?.get(normalizeName(name));return d?{...d,match:"exact"}:null;}
+const observationCache=new WeakMap();
+function buildObservations(q){
+  if(!q || !Array.isArray(q.points) || !exactCoordinate(q)||!Number.isFinite(q.depth)||q.depth<0||!STATIONS)return [];
+  const cached=observationCache.get(q);if(cached?.stations===STATIONS)return cached.value;
+  const out=[];
+  for(const p of q.points){
+    if(!p||p.isArea||!scaleLabel(p.scale))continue; // 46 denotes an inferred lower bound, not a station observation.
+    const s=findStation(p.addr);if(!s||s.match!=="exact")continue;
+    const c=exactCoordinate({lat:s.coord[0],lng:s.coord[1]});if(!c)continue;
+    const dist=Earth.vincenty(q.lat,q.lng,c.lat,c.lng),depth=q.depth;
+    out.push({...c,scale:p.scale,I:scaleNum(p.scale),name:p.addr||s.raw,pref:p.pref||"",distance:dist,tP:Earth.travel(dist,depth,"P"),tS:Earth.travel(dist,depth,"S"),match:s.match});
+  }
+  out.sort((a,b)=>a.tS-b.tS);
+  observationCache.set(q,{stations:STATIONS,value:out});return out;
+}
+const replayableCache=new WeakMap();
+function isReplayable(q){
+  if(q?.src!=="気象庁" || !STATIONS || !Array.isArray(q.points)||!Number.isFinite(q.depth)||q.depth<0||!exactCoordinate(q))return false;
+  const cached=replayableCache.get(q);if(cached?.stations===STATIONS)return cached.value;
+  const value=q.points.some(p=>p&&!p.isArea&&scaleLabel(p.scale)&&findStation(p.addr));
+  replayableCache.set(q,{stations:STATIONS,value});return value;
+}
 let observationLabelCache={key:"",data:[]};
 function observationLabelData(reached){
   const zoom=map?map.getZoom():5;
@@ -866,8 +974,8 @@ function observationLabelData(reached){
 }
 
 /* ---------- 色 ---------- */
-function depthColor(d,alpha=220){d=clamp(Number(d)||0,0,500);for(let i=0;i<DEPTH_STOPS.length-1;i++){const [a,ca]=DEPTH_STOPS[i],[b,cb]=DEPTH_STOPS[i+1];if(d>=a&&d<=b){const t=(d-a)/(b-a||1);return [Math.round(ca[0]+(cb[0]-ca[0])*t),Math.round(ca[1]+(cb[1]-ca[1])*t),Math.round(ca[2]+(cb[2]-ca[2])*t),alpha];}}const c=DEPTH_STOPS.at(-1)[1];return [...c,alpha];}
-function timeColor(age,alpha=210){const t=clamp(age/365,0,1);return [Math.round(108+(130-108)*t),Math.round(240+(116-240)*t),Math.round(224+(226-224)*t),alpha];}
+function depthColor(d,alpha=220){if(!Number.isFinite(d)||d<0)return[161,172,180,alpha];d=clamp(d,0,500);for(let i=0;i<DEPTH_STOPS.length-1;i++){const [a,ca]=DEPTH_STOPS[i],[b,cb]=DEPTH_STOPS[i+1];if(d>=a&&d<=b){const t=(d-a)/(b-a||1);return [Math.round(ca[0]+(cb[0]-ca[0])*t),Math.round(ca[1]+(cb[1]-ca[1])*t),Math.round(ca[2]+(cb[2]-ca[2])*t),alpha];}}const c=DEPTH_STOPS.at(-1)[1];return [...c,alpha];}
+function timeColor(age,alpha=210){const t=clamp(age/365,0,1);return [Math.round(255+(117-255)*t),Math.round(214+(140-214)*t),Math.round(137+(176-137)*t),alpha];}
 function intensityRGB(I,a=230){const key=I>=6.5?"7":I>=6?"6強":I>=5.5?"6弱":I>=5?"5強":I>=4.5?"5弱":I>=3.5?"4":I>=2.5?"3":I>=1.5?"2":"1";const h=INTENSITY_COLORS[key].slice(1),n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255,a];}
 function magAccent(m,a=220){const v=Number(m)||0;if(v>=6.8)return [255,108,78,a];if(v>=6.2)return [255,150,83,a];if(v>=5.6)return [255,196,87,a];return null;}
 function colorCss(arr){return `rgba(${arr[0]},${arr[1]},${arr[2]},${(arr[3]??255)/255})`;}
@@ -892,12 +1000,446 @@ function initMap(){
   });
   map.touchZoomRotate.enable();map.dragRotate.enable();
   overlay=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(overlay);
-  map.on("load",()=>{rebuildBaseLayers();updateOverlay();updateStatus("観測系統 接続済");});
-  map.on("move",()=>{if(selected){updateDepthDot();updateDepthOverlay();}});
+  map.on("load",()=>{rebuildBaseLayers();updateOverlay();updateStatus();});
+  map.on("move",()=>{if(selected){updateDepthOverlay();}});
   map.on("moveend",()=>{if(mode!=="surface")rebuildBaseLayers();});
   map.on("error",e=>{if(e?.error)console.warn("map",e.error);});
 }
-function setBaseMode(){baseMode=baseMode==="sat"?"pale":"sat";if(!map?.isStyleLoaded())return;map.setLayoutProperty("sat","visibility",baseMode==="sat"?"visible":"none");map.setLayoutProperty("hill","visibility",baseMode==="sat"?"visible":"none");map.setLayoutProperty("pale","visibility",baseMode==="pale"?"visible":"none");}
-function resetMap(){document.body.classList.remove("has-selection","is-replaying");selected=null;observations=[];observationLabelCache={key:"",data:[]};stopReplay();$("eventHud").classList.remove("on");$("depthOverlay").classList.remove("on");updateConsoles();map?.easeTo({center:[137.5,37.2],zoom:4.55,pitch:mode==="surface"?26:55,bearing:0,duration:900,essential:true});rebuildBaseLayers();updateOverlay();}
+function setBaseMode(){if(!map?.isStyleLoaded()){toast("地図を利用できる状態になるまでお待ちください");return;}baseMode=baseMode==="sat"?"pale":"sat";map.setLayoutProperty("sat","visibility",baseMode==="sat"?"visible":"none");map.setLayoutProperty("hill","visibility",baseMode==="sat"?"visible":"none");map.setLayoutProperty("pale","visibility",baseMode==="pale"?"visible":"none");}
+function resetMap(){pauseTime();document.body.classList.remove("has-selection","is-replaying");selected=null;observations=[];observationLabelCache={key:"",data:[]};stopReplay();$("eventHud").classList.remove("on");$("depthOverlay").classList.remove("on");updateConsoles();map?.easeTo({center:[137.5,37.2],zoom:4.55,pitch:mode==="surface"?26:55,bearing:0,duration:900,essential:true});rebuildBaseLayers();updateOverlay();}
 
 /* ---------- 基本レイヤー ---------- */
+function filteredHisto(){const now=Date.now(),cut=now-filters.days*86400000;return HISTO.filter(q=>q.t>=cut&&q.t<=now&&Number.isFinite(q.mag)&&q.mag>=filters.minMag&&Number.isFinite(q.depth)&&q.depth>=0&&q.depth<=filters.maxDepth);}
+function exactCoordinate(q){
+  const lat=numberOrNull(q?.lat),lng=numberOrNull(q?.lng);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)return null;
+  return {lat,lng};
+}
+function eventPosition(q){
+  const c=exactCoordinate(q);if(!c)return[0,0,0];
+  if(mode==="deep")return[c.lng,c.lat,-(Math.max(0,Number(q.depth)||0))*1000];
+  if(mode==="time"){const age=(Date.now()-q.t)/86400000;return[c.lng,c.lat,-clamp(age,0,365)/365*330000];}
+  return[c.lng,c.lat,0];
+}
+function makeGridLayers(){
+  const lines=[];
+  for(let lat=24;lat<=46;lat+=2)lines.push({a:[122,lat,0],b:[150,lat,0]});
+  for(let lon=124;lon<=150;lon+=2)lines.push({a:[lon,22,0],b:[lon,47,0]});
+  return[new deck.LineLayer({
+    id:"coord-grid",data:lines,getSourcePosition:d=>d.a,getTargetPosition:d=>d.b,
+    getColor:[255,72,145,46],getWidth:.62,widthUnits:"pixels",parameters:{depthTest:false}
+  })];
+}
+function frameRect(z){
+  const r=[[128,30],[146,30],[146,44],[128,44]];const segs=[];
+  for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push({a:[a[0],a[1],z],b:[b[0],b[1],z]});}
+  return segs;
+}
+function makeDepthFrames(){
+  if(mode!=="deep")return[];
+  const depths=[100,200,300,400,500],segs=[],labels=[];
+  for(const d of depths){
+    const z=-d*1000,col=depthColor(d,84);
+    for(const s of frameRect(z))segs.push({...s,col});
+    labels.push({p:[146.35,44,z],t:`${d}km`,col:depthColor(d,235)});
+  }
+  return[
+    new deck.LineLayer({id:"depth-frames",data:segs,getSourcePosition:s=>s.a,getTargetPosition:s=>s.b,getColor:s=>s.col,getWidth:.7,widthUnits:"pixels",parameters:{depthTest:false}}),
+    new deck.TextLayer({id:"depth-frame-labels",data:labels,getPosition:l=>l.p,getText:l=>l.t,getSize:10,sizeUnits:"pixels",getColor:l=>l.col,fontWeight:700,fontFamily:"system-ui, -apple-system, sans-serif",getTextAnchor:"start",getAlignmentBaseline:"center",characterSet:Array.from("0123456789km"),fontSettings:{sdf:true},outlineWidth:2,outlineColor:[0,0,0,235],parameters:{depthTest:false}})
+  ];
+}
+function makeTimeFrames(){
+  if(mode!=="time")return[];
+  const marks=[{m:0,t:"現在"},{m:3,t:"3か月前"},{m:6,t:"6か月前"},{m:9,t:"9か月前"},{m:12,t:"1年前"}];
+  const segs=[],labels=[];
+  for(const mk of marks){
+    const z=-(mk.m/12)*330000,a=mk.m===0?96:56;
+    for(const s of frameRect(z))segs.push({...s,col:[255,79,152,a]});
+    labels.push({p:[146.35,44,z],t:mk.t});
+  }
+  return[
+    new deck.LineLayer({id:"time-frames",data:segs,getSourcePosition:s=>s.a,getTargetPosition:s=>s.b,getColor:s=>s.col,getWidth:.7,widthUnits:"pixels",parameters:{depthTest:false}}),
+    new deck.TextLayer({id:"time-frame-labels",data:labels,getPosition:l=>l.p,getText:l=>l.t,getSize:10,sizeUnits:"pixels",getColor:[255,181,212,235],fontWeight:700,fontFamily:"system-ui, -apple-system, sans-serif",getTextAnchor:"start",getAlignmentBaseline:"center",characterSet:Array.from("0123469かヶ月前現在年"),fontSettings:{sdf:true},outlineWidth:2,outlineColor:[0,0,0,235],parameters:{depthTest:false}})
+  ];
+}
+function rebuildBaseLayers(){
+  if(!overlay || !map)return;
+  const data=filteredHisto().filter(q=>mode!=="time"||((Date.now()-q.t)/86400000)<=timeTravel.day);
+  const zoom=map?map.getZoom():4.5,core=zoom<5?1.5:zoom<7?1.9:zoom<9?2.4:3.1;
+  const pos=q=>eventPosition(q);
+  baseLayers=[...makeGridLayers(),...makeDepthFrames(),...makeTimeFrames()];
+  baseLayers.push(new deck.ScatterplotLayer({
+    id:`histo-glow-${mode}`,data,getPosition:pos,
+    getRadius:q=>Math.max(1.0,core*1.22+Math.max(0,q.mag-4)*.20),radiusUnits:"pixels",radiusMinPixels:1.0,radiusMaxPixels:5.2,
+    getFillColor:q=>mode==="time"?timeColor((Date.now()-q.t)/86400000,24):depthColor(q.depth,26),
+    stroked:false,pickable:false,parameters:{depthTest:false}
+  }));
+  baseLayers.push(new deck.ScatterplotLayer({
+    id:`histo-core-${mode}`,data,getPosition:pos,
+    getRadius:q=>Math.max(1.25,core*.82+Math.max(0,q.mag-4)*.23),radiusUnits:"pixels",radiusMinPixels:1.25,radiusMaxPixels:5.8,
+    getFillColor:q=>mode==="time"?timeColor((Date.now()-q.t)/86400000,242):depthColor(q.depth,242),
+    stroked:true,getLineColor:[12,21,33,190],lineWidthUnits:"pixels",getLineWidth:.45,
+    pickable:true,onClick:info=>{if(info?.object)selectHistorical(info.object);},parameters:{depthTest:false}
+  }));
+  const major=data.filter(q=>q.mag>=6);
+  if(major.length)baseLayers.push(new deck.ScatterplotLayer({id:`major-rings-${mode}`,data:major,getPosition:pos,getRadius:q=>8+(q.mag-6)*4,radiusUnits:"pixels",filled:false,stroked:true,getLineColor:[205,250,246,145],lineWidthUnits:"pixels",getLineWidth:1.1,parameters:{depthTest:false}}));
+  if(mode==="network"&&!selected){
+    const recent=JMA.filter(q=>Number.isFinite(q.lat)&&Number.isFinite(q.lng)).slice(0,30);
+    baseLayers.push(new deck.ScatterplotLayer({id:"jma-nodes",data:recent,getPosition:q=>[q.lng,q.lat,0],getRadius:q=>5+Math.max(0,(q.mag||3)-3)*2,radiusUnits:"pixels",getFillColor:[220,255,250,210],stroked:true,getLineColor:[88,217,209,180],lineWidthUnits:"pixels",getLineWidth:1.1,pickable:true,onClick:i=>i?.object&&selectJMA(i.object),parameters:{depthTest:false}}));
+  }
+}
+function dynamicLayers(){
+  if(!selected)return[];
+  const q=selected,depth=q.depth,layers=[];
+  // White target marks only the selected epicenter. The moving P/S rings have their own colors.
+  const surfaceRings=[{r:8,c:[245,251,255,235],w:1.3},{r:14,c:[245,251,255,155],w:1}];
+  layers.push(new deck.ScatterplotLayer({id:"selected-surface-rings",data:surfaceRings,getPosition:()=>[q.lng,q.lat,0],getRadius:d=>d.r,radiusUnits:"pixels",filled:false,stroked:true,getLineColor:d=>d.c,lineWidthUnits:"pixels",getLineWidth:d=>d.w,parameters:{depthTest:false}}));
+  layers.push(new deck.ScatterplotLayer({id:"selected-surface-core",data:[q],getPosition:d=>[d.lng,d.lat,0],getRadius:4.6,radiusUnits:"pixels",getFillColor:[255,255,255,255],stroked:true,getLineColor:[29,46,59,255],lineWidthUnits:"pixels",getLineWidth:1.6,parameters:{depthTest:false}}));
+  if(replay.t>=0&&Number.isFinite(depth)&&depth>=0&&observations.length){
+    const pPath=Earth.velocity(depth,"P")*replay.t,sPath=Earth.velocity(depth,"S")*replay.t;
+    const pR=pPath>depth?Math.sqrt(pPath*pPath-depth*depth):0;
+    const sR=sPath>depth?Math.sqrt(sPath*sPath-depth*depth):0;
+    if(pR>1)layers.push(new deck.ScatterplotLayer({id:"p-wave",data:[{r:pR}],getPosition:()=>[q.lng,q.lat,0],getRadius:d=>d.r*1000,radiusUnits:"meters",filled:false,stroked:true,getLineColor:[128,224,255,220],lineWidthUnits:"pixels",getLineWidth:1.4,parameters:{depthTest:false}}));
+    if(sR>1)layers.push(new deck.ScatterplotLayer({id:"s-wave",data:[{r:sR}],getPosition:()=>[q.lng,q.lat,0],getRadius:d=>d.r*1000,radiusUnits:"meters",filled:false,stroked:true,getLineColor:[157,143,247,210],lineWidthUnits:"pixels",getLineWidth:1.7,parameters:{depthTest:false}}));
+    const reached=observations.filter(o=>o.tS<=replay.t);
+    if(reached.length){
+      const show=reached.length>220?reached.filter((_,i)=>i%Math.ceil(reached.length/220)===0):reached;
+      layers.push(new deck.ScatterplotLayer({id:"station-pulses",data:show,getPosition:o=>[o.lng,o.lat,0],getRadius:o=>3.0+Math.max(0,1-Math.min(1,(replay.t-o.tS)/.8))*3.2,radiusUnits:"pixels",getFillColor:o=>intensityRGB(o.I,220),stroked:true,getLineColor:[252,253,254,180],lineWidthUnits:"pixels",getLineWidth:.6,parameters:{depthTest:false}}));
+      const numbered=observationLabelData(reached);
+      if(numbered.length){
+        layers.push(new deck.ScatterplotLayer({
+          id:"station-intensity-badges",data:numbered,getPosition:o=>[o.lng,o.lat,0],
+          getRadius:o=>(scaleLabel(o.scale)||"").length>1?8.2:7.1,radiusUnits:"pixels",
+          getFillColor:o=>intensityRGB(o.I,242),stroked:true,getLineColor:[255,255,255,215],
+          lineWidthUnits:"pixels",getLineWidth:.8,parameters:{depthTest:false}
+        }));
+        layers.push(new deck.TextLayer({
+          id:"station-intensity-labels",data:numbered,getPosition:o=>[o.lng,o.lat,0],
+          getText:o=>scaleLabel(o.scale)||"",getSize:o=>(scaleLabel(o.scale)||"").length>1?8.2:10.2,
+          sizeUnits:"pixels",getColor:[4,8,12,255],fontWeight:800,fontFamily:"system-ui, -apple-system, sans-serif",
+          getTextAnchor:"middle",getAlignmentBaseline:"center",characterSet:Array.from("1234567弱強"),
+          fontSettings:{sdf:true},outlineWidth:0,parameters:{depthTest:false}
+        }));
+      }
+      const strongest=[...reached].sort((a,b)=>b.I-a.I||b.distance-a.distance).slice(0,28);
+      layers.push(new deck.ArcLayer({id:"signal-arcs",data:strongest,getSourcePosition:()=>[q.lng,q.lat],getTargetPosition:o=>[o.lng,o.lat],getSourceColor:[91,211,218,36],getTargetColor:o=>intensityRGB(o.I,72),getWidth:o=>.25+o.I*.07,widthUnits:"pixels",greatCircle:true,getHeight:o=>Math.min(.08,.012+o.distance/16000),parameters:{depthTest:false}}));
+    }
+  }
+  return layers;
+}
+
+// Local depth section. Only the surface anchor is geographic; the vertical axis is a labelled schematic.
+function updateDepthOverlay(){
+  const box=$("depthOverlay"),svg=$("depthSvg");
+  const hide=()=>{box.classList.remove("on");box._renderKey="";};
+  if(!selected||section!=="map"||!map||mode==="time"||!Number.isFinite(selected.depth)||selected.depth<0){hide();return;}
+  // JMA depth 0 means "very shallow": do not draw it as exactly zero.
+  if(selected.depth===0&&selected.src==="気象庁"){hide();return;}
+  const p=map.project([selected.lng,selected.lat]),w=window.innerWidth,h=window.innerHeight;
+  const x=p.x,y=p.y,depth=selected.depth;
+  const navTop=(document.querySelector(".bottom-nav")?.getBoundingClientRect().top||h);
+  const controls=[$("timeConsole"),$("replayConsole")].filter(el=>el.classList.contains("on"));
+  const limit=Math.min(navTop,...controls.map(el=>el.getBoundingClientRect().top))-16;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<12||x>w-12||y<58||y>limit-54){hide();return;}
+  const extent=Math.max(50,Math.ceil(depth/(depth<=100?50:100))*(depth<=100?50:100));
+  const len=Math.min(175,Math.round(h*.20),limit-y),labelOnRight=x+112<w;
+  const side=labelOnRight?1:-1,align=labelOnRight?"start":"end",tx=x+side*16;
+  const yy=d=>y+len*d/extent;
+  const ticks=[0,extent/2,extent].filter(d=>Math.abs(yy(d)-yy(depth))>15);
+  const key=[Math.round(x*10),Math.round(y*10),w,h,depth,len,side].join("|");
+  if(box._renderKey===key&&box.classList.contains("on"))return;
+  box._renderKey=key;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  const stroke=depthCss(depth);
+  svg.innerHTML=`<line class="section-axis" x1="${x}" y1="${y}" x2="${x}" y2="${y+len}"/>
+    <text class="depth-label" x="${tx}" y="${y-8}" text-anchor="${align}">深さ（模式図）</text>`+
+    ticks.map(d=>`<line class="depth-tick" x1="${x-4}" y1="${yy(d)}" x2="${x+4}" y2="${yy(d)}"/><text class="depth-label" x="${tx}" y="${yy(d)+3}" text-anchor="${align}">${d} km</text>`).join("")+
+    `<circle cx="${x}" cy="${yy(depth)}" r="4.2" fill="${stroke}" stroke="white"/><text class="depth-label actual" x="${tx}" y="${yy(depth)+3}" text-anchor="${align}">震源 ${Number(depth.toFixed(1))} km</text>`;
+  box.classList.add("on");
+}
+function depthCss(d){const c=depthColor(d,255);return`rgb(${c[0]},${c[1]},${c[2]})`;}
+
+function updateOverlay(){if(!overlay)return;const replayFocus=!!(selected&&observations.length&&(replay.playing||replay.t>-2));overlay.setProps({layers:[...(replayFocus?[]:baseLayers),...dynamicLayers()]});updateDepthOverlay();}
+
+
+/* ---------- 選択と再生 ---------- */
+function selectHistorical(q){
+  // A nearby report may refer to a different earthquake. Never replace the selected USGS event.
+  const c=exactCoordinate(q);if(!c){toast("震源座標を確認できません");return;}
+  stopReplay();pauseTime();selected={...q,lat:c.lat,lng:c.lng,intensity:null,points:[]};observations=[];showSelected();
+  map?.flyTo({center:[c.lng,c.lat],offset:[-54,10],zoom:Math.max(map.getZoom(),6.05),pitch:58,bearing:-14,duration:1100,essential:true});
+}
+function selectJMA(q){
+  const c=exactCoordinate(q);if(!c){toast("気象庁の震源座標を確認できません");return;}
+  stopReplay();pauseTime();selected={...q,lat:c.lat,lng:c.lng};
+  observations=buildObservations(selected);observationLabelCache={key:"",data:[]};replay.t=-2;
+  replay.end=Math.max(18,observations.length?observations.at(-1).tS+3:28);showSelected();
+  $("replayTitle").textContent=selected.place;
+  $("replayMeta").textContent=`M${selected.mag!=null?selected.mag.toFixed(1):"--"}・深さ ${depthLabel(selected)}・観測点${observations.length}局`;
+  $("replayRange").value=0;
+  map?.flyTo({center:[c.lng,c.lat],offset:[-54,10],zoom:Math.max(map.getZoom(),6.25),pitch:58,bearing:-14,duration:1200,essential:true});
+}
+function showSelected(){
+  const q=selected,d=jstDate(q.t);
+  document.body.classList.add("has-selection");
+  $("eventHud").classList.add("on");
+  $("hudDate").textContent=`${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日`;
+  $("hudTime").textContent=`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} JST`;
+  $("hudPlace").textContent=q.place;$("hudCoord").textContent=`${q.lat<0?"南緯":"北緯"} ${Math.abs(q.lat).toFixed(3)}°・${q.lng<0?"西経":"東経"} ${Math.abs(q.lng).toFixed(3)}°`;
+  $("hudDepth").textContent=depthLabel(q);
+  $("hudIntensity").textContent=q.intensity?`震度 ${q.intensity}`:"観測値なし";
+  $("hudIntensity").style.color=q.intensity?(INTENSITY_COLORS[q.intensity]||"#fff"):"#aab5ba";
+  $("eventMag").textContent=q.mag!=null?`M${q.mag.toFixed(1)}`:"M--";
+  const strong=q.intensity&&["5弱","5強","6弱","6強","7"].includes(q.intensity);
+  $("eventAlert").textContent=`${q.src}｜過去の地震`;
+  $("eventAlert").classList.toggle("strong",!!strong);
+  $("eventMag").classList.toggle("strong",!!strong);
+  $("hudRun").textContent=observations.length?`観測点照合 ${observations.length}局`:(q.src==="気象庁"?"観測点データなし":"震源カタログ（波形再生なし）");
+  updateConsoles();rebuildBaseLayers();updateOverlay();
+}
+
+function toggleReplay(){
+  if(!selected||!observations.length){toast("この地震には再生できる観測点データがありません");return;}
+  if(replay.playing){pauseReplay();return;}
+  if(replay.t>=replay.end)replay.t=-2;
+  pauseTime();
+  replay.playing=true;replay.last=0;replay.drawTs=0;
+  document.body.classList.add("is-replaying");$("replayPlay").textContent="Ⅱ";
+  paintReplayReadout();updateOverlay();replay.raf=requestAnimationFrame(replayTick);
+}
+function paintReplayReadout(){
+  const pct=clamp((replay.t+2)/(replay.end+2),0,1);
+  $("replayRange").value=Math.round(pct*1000);
+  $("replayRange").style.setProperty("--replay-progress",`${(pct*100).toFixed(2)}%`);
+  let reached=0;while(reached<observations.length&&observations[reached].tS<=replay.t)reached++;
+  const phase=replay.t<0?`発生まで ${Math.abs(replay.t).toFixed(1)}秒`:`発生後 ${replay.t.toFixed(1)}秒`;
+  $("hudRun").textContent=`${phase}・S波の推定到達 ${reached}/${observations.length}局`;
+  $("replayMeta").textContent=`推定到達 ${reached}/${observations.length}局（時刻はモデル値）`;
+}
+function pauseReplay(){
+  replay.playing=false;replay.last=0;cancelAnimationFrame(replay.raf);replay.raf=0;
+  document.body.classList.remove("is-replaying");$("replayPlay").textContent="▶";
+}
+function replayTick(ts){
+  if(!replay.playing)return;
+  const dt=replay.last?clamp((ts-replay.last)/1000,0,.25):0;replay.last=ts;
+  const before=replay.t;replay.t=Math.min(replay.end,replay.t+dt*replay.speed);
+  if(before<0&&replay.t>=0){try{navigator.vibrate?.(22);}catch{}}
+  if(replay.t>=replay.end)pauseReplay();
+  if(!replay.playing||!replay.drawTs||ts-replay.drawTs>=40){replay.drawTs=ts;paintReplayReadout();updateOverlay();}
+  if(replay.playing)replay.raf=requestAnimationFrame(replayTick);
+}
+function stopReplay(){
+  pauseReplay();replay.t=-2;replay.drawTs=0;observationLabelCache={key:"",data:[]};
+  $("replayRange").value=0;$("replayRange").style.setProperty("--replay-progress","0%");
+}
+function seekReplay(v){
+  if(!selected||!observations.length||!Number.isFinite(v))return;
+  pauseReplay();replay.t=clamp(v,0,1000)/1000*(replay.end+2)-2;paintReplayReadout();updateOverlay();
+}
+function cycleSpeed(){const s=[1,2,4,8],i=s.indexOf(replay.speed);replay.speed=s[(i+1)%s.length];$("replaySpeed").textContent=`×${replay.speed}`;}
+
+/* ---------- 時間航行 ---------- */
+function pauseTime(){timeTravel.playing=false;timeTravel.last=0;cancelAnimationFrame(timeTravel.raf);timeTravel.raf=0;$("timePlay").textContent="▶";}
+function drawTimeDay(){$("timeRange").max=filters.days;$("timeRange").value=Math.round(timeTravel.day);$("timeLabel").textContent=`過去${Math.round(timeTravel.day)}日`;rebuildBaseLayers();updateOverlay();}
+function toggleTime(){
+  if(timeTravel.playing){pauseTime();return;}
+  if(mode!=="time"||section!=="map"||(selected&&observations.length))return;
+  if(timeTravel.day>=filters.days)timeTravel.day=0;
+  timeTravel.playing=true;timeTravel.last=0;$("timePlay").textContent="Ⅱ";drawTimeDay();timeTravel.raf=requestAnimationFrame(timeTick);
+}
+function timeTick(ts){
+  if(!timeTravel.playing)return;
+  if(!timeTravel.last)timeTravel.last=ts;
+  timeTravel.day=Math.min(filters.days,timeTravel.day+Math.min(.25,(ts-timeTravel.last)/1000)*22);timeTravel.last=ts;
+  if(timeTravel.day>=filters.days)pauseTime();
+  drawTimeDay();if(timeTravel.playing)timeTravel.raf=requestAnimationFrame(timeTick);
+}
+function setTimeDay(v){pauseTime();const n=numberOrNull(v);if(n!==null)timeTravel.day=clamp(n,0,filters.days);drawTimeDay();}
+
+/* ---------- モード・画面 ---------- */
+function updateConsoles(){
+  const canReplay=!!(selected&&observations.length);
+  $("replayConsole").classList.toggle("on",canReplay);
+  $("timeConsole").classList.toggle("on",mode==="time"&&!canReplay);
+}
+function syncMapKey(next){
+  const key=$("intensityLegend");
+  key.dataset.keyMode=next;
+  const depthStops=[0,30,100,500],days=[0,180,365];
+  const swatches=(values,fn,labels)=>values.map((value,i)=>
+    `<span><i aria-hidden="true" style="background:${colorCss(fn(value,255))}"></i>${labels[i]}</span>`).join("");
+  $("depthSwatches").innerHTML=swatches(depthStops,depthColor,["0","30","100","500 km"]);
+  $("timeSwatches").innerHTML=swatches(days,timeColor,["現在","半年","1年前"]);
+  key.style.setProperty("--key-ramp",`linear-gradient(90deg,${(next==="time"?days.map(n=>timeColor(n)):depthStops.map(n=>depthColor(n))).map(c=>colorCss([...c.slice(0,3),255])).join(",")})`);
+}
+function setMode(next){
+  if(next!=="time")pauseTime();syncMapKey(next);mode=next;document.querySelectorAll("#modebar button").forEach(b=>b.classList.toggle("on",b.dataset.mode===next));updateConsoles();
+  if(next==="surface")map?.easeTo({pitch:selected?55:26,bearing:selected?-12:0,duration:650,essential:true});
+  else if(next==="deep")map?.easeTo({pitch:60,bearing:-12,duration:700,essential:true});
+  else if(next==="time")map?.easeTo({pitch:58,bearing:10,duration:700,essential:true});
+  else map?.easeTo({pitch:42,bearing:0,duration:650,essential:true});
+  rebuildBaseLayers();updateOverlay();updateStatus();
+}
+function setSection(next){
+  if(next!=="map"){pauseReplay();pauseTime();}
+  section=next;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("on",b.dataset.section===next));document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
+  const mapVisible=next==="map";$("modebar").classList.toggle("hidden",!mapVisible);$("mapSummary").classList.toggle("hidden",!mapVisible);$("intensityLegend").classList.toggle("hidden",!mapVisible);$("eventHud").classList.toggle("hidden",!mapVisible);$("fxCanvas").style.display=mapVisible?"block":"none";$("shade").style.display=mapVisible?"block":"none";$("scanline").style.display=mapVisible?"block":"none";
+  if(next==="analysis"){$("analysisSection").classList.add("on");requestAnimationFrame(()=>{if(!analysisRendered)renderAnalysis();});}
+  if(next==="catalog"){$("catalogSection").classList.add("on");requestAnimationFrame(renderCatalog);}
+  if(next==="system"){$("systemSection").classList.add("on");updateSystem();}
+  $("timeConsole").classList.toggle("hidden",!mapVisible);$("replayConsole").classList.toggle("hidden",!mapVisible);
+  if(!mapVisible)$("depthOverlay").classList.remove("on");
+  if(mapVisible){setTimeout(()=>{map?.resize();updateOverlay();},30);}
+}
+
+/* ---------- 概要 ---------- */
+function updateSummary(){const d=filteredHisto(),mags=d.map(q=>q.mag).filter(Number.isFinite),depths=d.map(q=>q.depth).filter(Number.isFinite);$("sumCount").textContent=feeds.USGS.savedAt||d.length?d.length:"—";$("sumMaxM").textContent=mags.length?`M${Math.max(...mags).toFixed(1)}`:"—";$("sumMaxD").textContent=depths.length?`${Math.round(Math.max(...depths))}km`:"—";const months=monthBins(d),mx=Math.max(1,...months.map(x=>x.count));$("sumSpark").innerHTML=months.map(x=>`<i style="height:${Math.max(2,x.count/mx*100)}%"></i>`).join("");}
+function feedPhase(f){return ({loading:f.savedAt?"保存分・更新中":"取得中",fresh:"取得済",cached:"保存分",unavailable:"取得不可"})[f.phase];}
+function updateStatus(){
+  const status=`USGS ${feedPhase(feeds.USGS)} / 気象庁 ${feedPhase(feeds.JMA)}`;
+  $("statusText").textContent=mapUnavailable?"地図利用不可｜"+status:status;
+}
+function updateClock(){const d=jstDate(Date.now());$("clockText").textContent=`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;}
+function updateSystem(){
+  for(const [name,id,items] of [["USGS","sysHisto",HISTO],["JMA","sysJma",JMA]]){
+    const f=feeds[name];$(id).textContent=f.savedAt?`${items.length}件・${feedPhase(f)}`:feedPhase(f);
+  }
+  $("sysStations").textContent=STATIONS?`${Object.keys(STATIONS).length}局`:"未取得";
+  $("sysUpdated").textContent=`USGS: ${feeds.USGS.savedAt?fmtDateTime(feeds.USGS.savedAt)+" JST":"—"} ／ 気象庁: ${feeds.JMA.savedAt?fmtDateTime(feeds.JMA.savedAt)+" JST":"—"}`;
+}
+
+/* ---------- 一覧 ---------- */
+function renderCatalog(){
+  const query=$("catalogSearch").value.trim().toLowerCase();let items=[...JMA,...HISTO];const seen=new Set();items=items.filter(q=>{const k=`${q.src}:${q.id??`${q.t}:${q.lat}:${q.lng}`}`;if(seen.has(k))return false;seen.add(k);return true;});
+  items=items.filter(q=>{
+    if(query&&!String(q.place).toLowerCase().includes(query))return false;
+    if(catalogFilter==="replay"&&!isReplayable(q))return false;
+    if(catalogFilter==="m5"&&(q.mag||0)<5)return false;
+    if(catalogFilter==="shallow"&&(!Number.isFinite(q.depth)||q.depth>30))return false;
+    if(catalogFilter==="deep"&&(!Number.isFinite(q.depth)||q.depth<100))return false;
+    return true;
+  }).sort((a,b)=>b.t-a.t);
+  const total=items.length;
+  items=items.slice(0,500);
+  $("catalogCount").textContent=total>items.length?`${items.length} / ${total}件`:`${total}件`;
+  $("catalogList").innerHTML=items.map((q,i)=>{const risk=titleRiskClass(q);const badge=q.intensity?`<span class="quake-int" style="background:${INTENSITY_COLORS[q.intensity]||'#d9e4ea'}">${q.intensity}</span>`:"";const magWarm=magAccent(q.mag,255);const magStyle=magWarm?`style="background:${colorCss(magWarm)};border-color:rgba(255,255,255,.08);color:#081018"`:"";return `<div class="quake-row" data-i="${i}"><div class="quake-mag" ${magStyle}>M${q.mag!=null?q.mag.toFixed(1):"--"}</div><div><div class="quake-place ${risk}">${badge}${esc(q.place)}</div><div class="quake-sub">${fmtDateTime(q.t)}・深さ${depthLabel(q)}${q.intensity?`・最大震度${q.intensity}`:""}・${q.src==="気象庁"?"気象庁情報":"USGS"}</div></div><div class="quake-action">${isReplayable(q)?"再生":"表示"}</div></div>`;}).join("")||'<p class="note">該当する地震はありません。</p>';
+  document.querySelectorAll("#catalogList .quake-row").forEach(row=>row.addEventListener("click",()=>{const q=items[Number(row.dataset.i)];setSection("map");q.src==="気象庁"?selectJMA(q):selectHistorical(q);}));
+}
+
+/* ---------- 解析 ---------- */
+function setupCanvas(id,height){const cv=$(id),dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth||300,h=height||cv.clientHeight||180;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return{cv,c,w,h};}
+function monthBins(data){const arr=[];const now=jstDate(Date.now());for(let i=12;i>=0;i--){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1)),key=`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}`;arr.push({key,label:`${d.getUTCMonth()+1}月`,count:0,energy:0});}const mp=new Map(arr.map(x=>[x.key,x]));for(const q of data){const d=jstDate(q.t),k=`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}`,o=mp.get(k);if(o){o.count++;o.energy+=Math.pow(10,1.5*q.mag);}}return arr;}
+function calcB(data){const pts=[];for(let m=3.5;m<=6.5;m+=.1){const n=data.filter(q=>q.mag>=m).length;if(n>=8)pts.push([m,Math.log10(n)]);}if(pts.length<5)return null;const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0),s=(n*sxy-sx*sy)/(n*sxx-sx*sx),ic=(sy-s*sx)/n;return{b:-s,ic,pts};}
+function renderAnalysis(){analysisRendered=true;const data=filteredHisto();$("analysisCount").textContent=`${data.length}件`;if(!data.length){
+    for(const id of ["kpiMaxM","kpiMedianD","kpiB","kpiDeep","kpiEnergy","kpiActiveMonth"])$(id).textContent="—";
+    for(const [id,h] of [["chartMonth",230],["chartHeat",180],["chartGR",180],["chartHour",180],["chartDepth",180]]){
+      const {c,w,h:height}=setupCanvas(id,h);c.fillStyle="#a0abb2";c.font="13px sans-serif";c.textAlign="center";c.fillText("表示条件に該当する地震はありません",w/2,height/2);
+    }
+    return;
+  }
+  const mags=data.map(q=>q.mag).filter(Number.isFinite),depths=data.map(q=>q.depth).filter(Number.isFinite).sort((a,b)=>a-b),months=monthBins(data),b=calcB(data);
+  const mid=Math.floor(depths.length/2),med=depths.length%2?depths[mid]:(depths[mid-1]+depths[mid])/2,deep=depths.filter(d=>d>=100).length/depths.length*100;
+  const energy=mags.reduce((sum,m)=>sum+Math.pow(10,1.5*m),0),active=months.reduce((a,x)=>x.count>=a.count?x:a,months[0]);
+  $("kpiMaxM").textContent=mags.length?`M${Math.max(...mags).toFixed(1)}`:"—";
+  $("kpiMedianD").textContent=Number.isFinite(med)?`${Number(med.toFixed(1))} km`:"—";
+  $("kpiB").textContent=b?b.b.toFixed(2):"—";
+  $("kpiDeep").textContent=Number.isFinite(deep)?`${deep.toFixed(1)}%`:"—";
+  $("kpiEnergy").textContent=mags.length?energy.toExponential(2):"—";
+  $("kpiActiveMonth").textContent=active.count?active.label:"—";
+  drawMonth(months);drawHeat(data);drawGR(data,b);drawHour(data);drawDepth(data);
+}
+function grid(c,w,h,l=34,r=10,t=12,b=24){c.strokeStyle="rgba(151,211,230,.10)";c.lineWidth=.5;for(let i=0;i<5;i++){const y=t+(h-t-b)*i/4;c.beginPath();c.moveTo(l,y);c.lineTo(w-r,y);c.stroke();}return{l,r,t,b};}
+function drawMonth(months){const{c,w,h}=setupCanvas("chartMonth",230),p=grid(c,w,h,38,12,18,28),W=w-p.l-p.r,H=h-p.t-p.b,mx=Math.max(1,...months.map(x=>x.count)),emx=Math.max(1,...months.map(x=>x.energy));const bw=W/months.length;c.font="9px sans-serif";c.textAlign="center";for(let i=0;i<months.length;i++){const x=p.l+i*bw+3,bh=H*months[i].count/mx,g=c.createLinearGradient(0,p.t+H-bh,0,p.t+H);g.addColorStop(0,"rgba(121,240,225,.92)");g.addColorStop(1,"rgba(80,156,220,.32)");c.fillStyle=g;c.fillRect(x,p.t+H-bh,Math.max(2,bw-6),bh);c.fillStyle="#718a98";c.fillText(months[i].label,p.l+(i+.5)*bw,h-8);}c.beginPath();months.forEach((m,i)=>{const x=p.l+(i+.5)*bw,y=p.t+H-H*m.energy/emx;i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle="#d7b969";c.lineWidth=1.5;c.stroke();}
+function drawHeat(data){const{c,w,h}=setupCanvas("chartHeat",180),p=grid(c,w,h,38,10,14,25),cols=10,rows=10,mat=Array.from({length:rows},()=>Array(cols).fill(0));for(const q of data){if(!Number.isFinite(q.mag)||!Number.isFinite(q.depth))continue;const x=clamp(Math.floor((q.mag-3)/4*cols),0,cols-1),y=clamp(Math.floor(q.depth/500*rows),0,rows-1);mat[y][x]++;}const mx=Math.max(1,...mat.flat()),cw=(w-p.l-p.r)/cols,ch=(h-p.t-p.b)/rows;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const v=mat[y][x]/mx;c.fillStyle=`rgba(${Math.round(67+79*v)},${Math.round(111+128*v)},${Math.round(192+45*v)},${.08+.86*v})`;c.fillRect(p.l+x*cw+1,p.t+y*ch+1,cw-2,ch-2);}c.fillStyle="#78909d";c.font="9px sans-serif";c.fillText("M3",p.l,h-6);c.fillText("M7",w-22,h-6);c.fillText("0km",3,p.t+7);c.fillText("500",5,h-p.b);}
+function drawGR(data,bv){const{c,w,h}=setupCanvas("chartGR",180),p=grid(c,w,h,34,10,14,25);if(!bv)return;const maxY=Math.max(...bv.pts.map(p=>p[1])),X=m=>p.l+(w-p.l-p.r)*(m-3.5)/3,Y=v=>p.t+(h-p.t-p.b)*(1-v/(maxY||1));c.beginPath();bv.pts.forEach((pt,i)=>i?c.lineTo(X(pt[0]),Y(pt[1])):c.moveTo(X(pt[0]),Y(pt[1])));c.strokeStyle="#8debe1";c.lineWidth=1.8;c.stroke();c.beginPath();c.moveTo(X(3.5),Y(bv.ic-bv.b*3.5));c.lineTo(X(6.5),Y(bv.ic-bv.b*6.5));c.strokeStyle="#6f88ee";c.lineWidth=1;c.stroke();c.fillStyle="#cfe9eb";c.font="700 11px monospace";c.fillText(`b値 ${bv.b.toFixed(2)}`,p.l+6,p.t+14);}
+function drawHour(data){const{c,w,h}=setupCanvas("chartHour",180),cx=w/2,cy=h/2+4,R=Math.min(w,h)*.36,vals=Array(24).fill(0);for(const q of data)vals[jstDate(q.t).getUTCHours()]++;const mx=Math.max(1,...vals);c.strokeStyle="rgba(151,211,230,.12)";for(let r=R/4;r<=R;r+=R/4){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}c.beginPath();vals.forEach((v,i)=>{const a=-Math.PI/2+i/24*Math.PI*2,r=R*(.22+.78*v/mx),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();const g=c.createRadialGradient(cx,cy,4,cx,cy,R);g.addColorStop(0,"rgba(88,217,209,.08)");g.addColorStop(1,"rgba(93,185,239,.42)");c.fillStyle=g;c.fill();c.strokeStyle="#8debe1";c.stroke();c.fillStyle="#8198a5";c.font="9px sans-serif";c.fillText("0時",cx-8,10);c.fillText("12時",cx-12,h-3);}
+function drawDepth(data){const{c,w,h}=setupCanvas("chartDepth",180),bins=[[0,10],[10,30],[30,60],[60,100],[100,200],[200,Infinity]],labels=["0–<10","10–<30","30–<60","60–<100","100–<200","200以上"],vals=bins.map(b=>data.filter(q=>Number.isFinite(q.depth)&&q.depth>=b[0]&&q.depth<b[1]).length),mx=Math.max(1,...vals),l=48,r=24,top=10,bottom=18,H=(h-top-bottom)/vals.length;c.font="9px sans-serif";for(let i=0;i<vals.length;i++){const y=top+i*H+4,W=(w-l-r)*vals[i]/mx,g=c.createLinearGradient(l,0,l+W,0);const hi=bins[i][1];const col=depthColor(Number.isFinite(hi)?(bins[i][0]+hi)/2:350,1);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},.38)`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},.95)`);c.fillStyle=g;c.fillRect(l,y,W,H-8);c.fillStyle="#8198a5";c.textAlign="right";c.fillText(labels[i],l-7,y+H/2);c.textAlign="left";c.fillStyle="#cfe5e9";c.fillText(vals[i],l+W+5,y+H/2);} }
+
+/* ---------- 演出 ---------- */
+function initFx(){const cv=$("fxCanvas"),ctx=cv.getContext("2d");function resize(){const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);cv.style.width=`${innerWidth}px`;cv.style.height=`${innerHeight}px`;ctx.setTransform(dpr,0,0,dpr,0,0);fxState.particles=Array.from({length:54},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:.3+Math.random()*1.2,v:.08+Math.random()*.24,a:.04+Math.random()*.14}));}resize();addEventListener("resize",resize);
+  function draw(ts){if(!fxState.running||section!=="map"){requestAnimationFrame(draw);return;}if(ts-fxState.last<33){requestAnimationFrame(draw);return;}fxState.last=ts;ctx.clearRect(0,0,innerWidth,innerHeight);
+    const t=ts/1000;ctx.save();ctx.globalCompositeOperation="screen";
+    const g=ctx.createLinearGradient(0,0,innerWidth,innerHeight);g.addColorStop(0,`rgba(78,222,210,${mode==="deep"?.022:.010})`);g.addColorStop(.45,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(92,118,232,${mode==="time"?.026:.010})`);ctx.fillStyle=g;ctx.fillRect(0,0,innerWidth,innerHeight);
+    for(const p of fxState.particles){p.y-=p.v;if(p.y<-5){p.y=innerHeight+5;p.x=Math.random()*innerWidth;}ctx.fillStyle=`rgba(154,242,234,${p.a})`;ctx.beginPath();ctx.arc(p.x+Math.sin(t*.2+p.y*.01)*4,p.y,p.s,0,Math.PI*2);ctx.fill();}
+    if(selected&&map){const pt=map.project([selected.lng,selected.lat]);ctx.strokeStyle="rgba(220,244,246,.20)";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(pt.x,pt.y,15+2*Math.sin(t*1.4),0,Math.PI*2);ctx.stroke();}
+    ctx.restore();requestAnimationFrame(draw);
+  }requestAnimationFrame(draw);
+}
+
+/* ---------- 表示条件 ---------- */
+function syncFilterUI(){
+  $("filterMag").value=pendingFilters.minMag;$("filterDepth").value=pendingFilters.maxDepth;$("filterMagOut").textContent=`M${Number(pendingFilters.minMag).toFixed(1)}`;$("filterDepthOut").textContent=`${pendingFilters.maxDepth}km`;document.querySelectorAll("#periodGrid button").forEach(b=>b.classList.toggle("on",Number(b.dataset.days)===pendingFilters.days));
+}
+function showFilter(){pendingFilters={...filters};syncFilterUI();$("sheetBackdrop").classList.add("on");$("filterSheet").classList.add("on");}
+function closeFilter(){$("sheetBackdrop").classList.remove("on");$("filterSheet").classList.remove("on");}
+function applyFilter(){const wasFull=timeTravel.day>=filters.days;filters={...pendingFilters};pauseTime();timeTravel.day=wasFull?filters.days:Math.min(timeTravel.day,filters.days);drawTimeDay();refreshViews();closeFilter();toast("表示条件を更新しました");}
+
+/* ---------- トースト ---------- */
+let toastTimer=0;function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2800);}
+
+/* ---------- 起動 ---------- */
+function refreshViews(){
+  analysisRendered=false;rebuildBaseLayers();updateOverlay();updateSummary();updateSystem();updateStatus();
+  if(section==="catalog")renderCatalog();
+  if(section==="analysis")renderAnalysis();
+}
+function readFeedCache(name){
+  const f=feeds[name],cached=loadJSON(f.key);
+  if(!Array.isArray(cached?.data)||!Number.isFinite(cached.savedAt)||cached.savedAt<=0)return;
+  // Only use snapshots from the validated schema. The old JSON permanently lost missing-depth and time-zone semantics.
+  const data=cached.data.filter(q=>Number.isFinite(q?.t)&&exactCoordinate(q)&&typeof q.place==="string"&&
+    (q.mag===null||Number.isFinite(q.mag))&&(q.depth===null||Number.isFinite(q.depth))&&
+    q.src===(name==="USGS"?"USGS":"気象庁") && (name==="USGS"||Array.isArray(q.points)));
+  if(cached.data.length&&!data.length)return;
+  if(name==="USGS")HISTO=data;else JMA=data;f.savedAt=cached.savedAt;
+}
+async function refreshFeed(name,fetcher){
+  const f=feeds[name];
+  try{
+    const data=await fetcher();
+    if(name==="USGS")HISTO=data;else JMA=data;
+    f.savedAt=Date.now();f.phase="fresh";saveJSON(f.key,{savedAt:f.savedAt,data});
+  }catch{f.phase=f.savedAt?"cached":"unavailable";}
+  refreshViews();
+}
+function stationsReady(){
+  if(selected?.src==="気象庁"&&!observations.length){
+    observations=buildObservations(selected);observationLabelCache={key:"",data:[]};
+    if(observations.length){
+      replay.end=Math.max(18,observations.at(-1).tS+3);showSelected();
+      $("replayMeta").textContent=`深さ ${depthLabel(selected)}・観測点${observations.length}局`;
+    }
+  }
+  if(section==="catalog")renderCatalog();updateSystem();
+}
+async function boot(){
+  bind();updateClock();setInterval(updateClock,30000);
+  try{initMap();}catch{mapUnavailable=true;map=null;overlay=null;}
+  try{initFx();}catch{} // Decorative effects are never required for access to the catalog.
+  readFeedCache("USGS");readFeedCache("JMA");
+  if(mapUnavailable)setSection("catalog");
+  refreshViews();$("boot").classList.add("off");
+  if(mapUnavailable)toast("地図を利用できないため、一覧を表示しています");
+  await Promise.allSettled([refreshFeed("USGS",fetchHisto),refreshFeed("JMA",fetchJMA),loadStations().then(stationsReady)]);
+}
+function bind(){
+  syncMapKey(mode);
+  $("btnBase").addEventListener("click",setBaseMode);$("btnReset").addEventListener("click",resetMap);$("btnFilter").addEventListener("click",showFilter);
+  $("filterClose").addEventListener("click",closeFilter);$("filterCancel").addEventListener("click",closeFilter);$("sheetBackdrop").addEventListener("click",closeFilter);$("filterApply").addEventListener("click",applyFilter);
+  $("filterMag").addEventListener("input",e=>{pendingFilters.minMag=Number(e.target.value);$("filterMagOut").textContent=`M${pendingFilters.minMag.toFixed(1)}`;});
+  $("filterDepth").addEventListener("input",e=>{pendingFilters.maxDepth=Number(e.target.value);$("filterDepthOut").textContent=`${pendingFilters.maxDepth}km`;});
+  document.querySelectorAll("#periodGrid button").forEach(b=>b.addEventListener("click",()=>{pendingFilters.days=Number(b.dataset.days);syncFilterUI();}));
+  document.querySelectorAll("#modebar button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setSection(b.dataset.section)));
+  $("replayPlay").addEventListener("click",toggleReplay);$("replaySpeed").addEventListener("click",cycleSpeed);$("replayRange").addEventListener("input",e=>seekReplay(Number(e.target.value)));
+  $("timePlay").addEventListener("click",toggleTime);$("timeRange").addEventListener("input",e=>setTimeDay(e.target.value));
+  $("catalogSearch").addEventListener("input",renderCatalog);document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{catalogFilter=b.dataset.filter;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("on",x===b));renderCatalog();}));
+  addEventListener("orientationchange",()=>setTimeout(()=>map?.resize(),220));addEventListener("resize",()=>setTimeout(()=>map?.resize(),80));
+  document.addEventListener("visibilitychange",()=>{fxState.running=!document.hidden;if(document.hidden){pauseReplay();pauseTime();}});
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
